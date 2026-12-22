@@ -1396,5 +1396,158 @@
       })();
     })();
   </script>
+<style>
+  /* === PeachTree donation prompt === */
+  .ptd-overlay{position:fixed;inset:0;z-index:9999;background:rgba(3,6,5,.86);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:18px}
+  .ptd-overlay[hidden]{display:none}
+  .ptd-card{position:relative;width:100%;max-width:430px;max-height:92vh;overflow-y:auto;background:var(--panel,#0f1614);border:1px solid var(--panel-border,#1a2622);border-top:3px solid var(--green,#9fef00);border-radius:8px;padding:30px 30px 24px;color:var(--text,#c8d4d1);font-family:var(--mono,'JetBrains Mono',monospace);box-shadow:0 24px 70px rgba(0,0,0,.65);text-align:center}
+  .ptd-close{position:absolute;top:8px;right:12px;background:none;border:none;color:var(--text-dim,#6b7d77);font-size:26px;line-height:1;cursor:pointer;padding:6px;font-family:inherit}
+  .ptd-close:hover{color:var(--green,#9fef00)}
+  .ptd-kicker{font-size:11px;letter-spacing:.28em;color:var(--green,#9fef00);font-weight:700;margin-bottom:10px}
+  .ptd-title{font-family:var(--display,'Space Mono',monospace);font-size:24px;font-weight:700;margin:0 0 2px;color:#eef5f2}
+  .ptd-by{font-size:12px;color:var(--text-dim,#6b7d77);margin-bottom:14px}
+  .ptd-copy{font-size:13.5px;line-height:1.65;color:var(--text,#c8d4d1);margin:0 0 20px}
+  .ptd-tabs{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+  .ptd-tab{background:transparent;border:1px solid var(--panel-border,#1a2622);color:var(--text-dim,#6b7d77);font-family:inherit;font-size:12.5px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border-radius:4px;cursor:pointer}
+  .ptd-tab:hover{border-color:var(--green-dim,#7ab800);color:var(--text,#c8d4d1)}
+  .ptd-tab.is-active{background:var(--green,#9fef00);border-color:var(--green,#9fef00);color:#0a0e0d}
+  .ptd-qrbox{background:#fff;border-radius:8px;padding:12px;width:196px;height:196px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
+  .ptd-qr{width:172px;height:172px;display:block}
+  .ptd-addr{font-size:12px;line-height:1.6;word-break:break-all;color:#eef5f2;background:rgba(255,255,255,.04);border:1px solid var(--panel-border,#1a2622);border-radius:4px;padding:9px 11px;margin-bottom:6px}
+  .ptd-note{font-size:11.5px;color:var(--text-dim,#6b7d77);min-height:16px;margin-bottom:10px}
+  .ptd-copy-btn{background:transparent;border:1px solid var(--green-dim,#7ab800);color:var(--green,#9fef00);font-family:inherit;font-size:12.5px;font-weight:700;padding:9px 18px;border-radius:4px;cursor:pointer;margin-bottom:18px}
+  .ptd-copy-btn:hover{background:rgba(159,239,0,.1)}
+  .ptd-continue{display:block;width:100%;background:var(--green,#9fef00);color:#0a0e0d;border:none;font-family:var(--display,'Space Mono',monospace);font-size:15.5px;font-weight:700;padding:14px 18px;border-radius:4px;cursor:pointer}
+  .ptd-continue:hover{background:var(--green-dim,#7ab800)}
+  .ptd-fine{font-size:11.5px;color:var(--text-faint,#3d4944);margin:12px 0 0;line-height:1.5}
+</style>
+
+<script>
+/* === PeachTree donation prompt: shown before a download starts.
+       Close it twice (or press Esc twice) and the download proceeds. === */
+(function(){
+  var COINS = {
+    btc: { label: 'Bitcoin (BTC)',  addr: 'bc1q2ucvr8n0gq7vv8hvalx4f0jtfye6fuul4fdmql', qr: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22198%22%20height%3D%22198%22%20class%3D%22segno%22%3E%3Cg%20transform%3D%22scale%286%29%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h33v33h-33z%22%2F%3E%3Cpath%20class%3D%22qrline%22%20stroke%3D%22%230a0e0d%22%20d%3D%22M2%202.5h7m2%200h1m1%200h1m2%200h1m2%200h1m1%200h2m1%200h7m-29%201h1m5%200h1m2%200h2m3%200h2m2%200h1m3%200h1m5%200h1m-29%201h1m1%200h3m1%200h1m1%200h2m1%200h2m2%200h2m1%200h1m1%200h1m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m1%200h1m4%200h2m2%200h3m2%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m1%200h1m1%200h1m5%200h1m2%200h2m1%200h1m1%200h3m1%200h1m-29%201h1m5%200h1m1%200h2m2%200h5m3%200h1m1%200h1m5%200h1m-29%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-21%201h4m3%200h2m1%200h1m-19%201h1m1%200h5m2%200h3m1%200h5m4%200h5m-24%201h1m3%200h2m1%200h1m5%200h1m1%200h7m3%200h1m-26%201h1m1%200h4m3%200h1m1%200h4m6%200h2m-19%201h1m1%200h1m1%200h1m3%200h2m1%200h3m1%200h1m1%200h1m-25%201h3m1%200h1m1%200h3m1%200h1m1%200h7m1%200h1m2%200h1m1%200h3m-26%201h3m2%200h2m2%200h1m1%200h1m2%200h1m2%200h2m1%200h1m1%200h1m3%200h1m-29%201h1m4%200h5m2%200h1m1%200h2m2%200h1m2%200h1m4%200h2m-23%201h1m2%200h1m1%200h1m3%200h1m1%200h1m1%200h1m4%200h1m1%200h1m2%200h1m-28%201h1m1%200h2m1%200h2m3%200h1m1%200h3m1%200h1m1%200h1m1%200h1m3%200h3m-28%201h6m1%200h1m1%200h2m1%200h1m1%200h1m1%200h5m1%200h4m1%200h2m-29%201h1m4%200h2m1%200h1m1%200h2m3%200h1m1%200h2m5%200h2m-26%201h1m2%200h1m3%200h1m1%200h2m3%200h1m1%200h1m1%200h1m3%200h1m2%200h1m1%200h2m-29%201h1m1%200h1m2%200h2m1%200h1m1%200h1m2%200h5m1%200h6m1%200h2m-20%201h2m2%200h2m5%200h2m3%200h1m2%200h2m-29%201h7m3%200h1m3%200h3m2%200h2m1%200h1m1%200h3m-27%201h1m5%200h1m1%200h2m2%200h1m2%200h2m1%200h1m1%200h1m3%200h2m1%200h2m-29%201h1m1%200h3m1%200h1m1%200h3m1%200h1m2%200h1m1%200h1m2%200h9m-29%201h1m1%200h3m1%200h1m1%200h1m1%200h4m2%200h1m1%200h1m1%200h1m2%200h1m1%200h1m1%200h2m-29%201h1m1%200h3m1%200h1m1%200h1m1%200h2m2%200h4m1%200h1m2%200h1m1%200h1m1%200h2m-28%201h1m5%200h1m2%200h7m2%200h3m4%200h1m1%200h1m-28%201h7m1%200h2m1%200h2m1%200h1m1%200h2m1%200h1m1%200h2m1%200h3%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A', note: '' },
+    eth: { label: 'Ethereum (ETH)', addr: '0x429c54E62a1eDEf3d9C7B6e58C1f040a6Baf95f3', qr: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22198%22%20height%3D%22198%22%20class%3D%22segno%22%3E%3Cg%20transform%3D%22scale%286%29%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h33v33h-33z%22%2F%3E%3Cpath%20class%3D%22qrline%22%20stroke%3D%22%230a0e0d%22%20d%3D%22M2%202.5h7m2%200h2m1%200h1m3%200h1m1%200h1m1%200h1m1%200h7m-29%201h1m5%200h1m4%200h1m3%200h1m1%200h2m1%200h1m1%200h1m5%200h1m-29%201h1m1%200h3m1%200h1m1%200h1m2%200h1m2%200h1m3%200h3m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m1%200h3m2%200h3m1%200h2m1%200h1m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m1%200h1m2%200h1m3%200h2m2%200h1m2%200h1m1%200h3m1%200h1m-29%201h1m5%200h1m1%200h2m3%200h3m1%200h1m2%200h1m1%200h1m5%200h1m-29%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-21%201h1m1%200h2m4%200h1m1%200h2m-20%201h1m1%200h5m2%200h1m1%200h1m1%200h1m1%200h3m4%200h5m-27%201h1m1%200h1m2%200h1m2%200h1m1%200h1m2%200h2m3%200h1m1%200h1m1%200h1m1%200h1m3%200h1m-29%201h3m2%200h2m1%200h4m3%200h2m3%200h2m1%200h2m1%200h2m-26%201h1m1%200h2m1%200h2m5%200h2m8%200h1m2%200h1m-28%201h9m2%200h1m1%200h1m1%200h1m1%200h4m4%200h2m-27%201h1m3%200h1m3%200h1m1%200h2m2%200h1m1%200h1m2%200h1m1%200h4m1%200h1m1%200h1m-29%201h3m2%200h7m2%200h2m9%200h1m1%200h1m-26%201h3m2%200h2m1%200h3m1%200h2m4%200h1m3%200h2m1%200h1m-28%201h1m1%200h2m2%200h1m1%200h1m1%200h1m2%200h6m4%200h1m2%200h3m-29%201h2m1%200h1m3%200h2m1%200h1m6%200h1m1%200h3m2%200h1m3%200h1m-29%201h1m1%200h2m2%200h3m1%200h6m2%200h1m1%200h1m4%200h2m-27%201h1m2%200h1m1%200h1m1%200h2m6%200h2m1%200h2m1%200h1m1%200h2m2%200h1m-28%201h1m1%200h2m2%200h2m1%200h5m1%200h2m3%200h8m-20%201h2m1%200h2m1%200h1m3%200h3m3%200h2m2%200h1m-29%201h7m4%200h3m1%200h1m1%200h4m1%200h1m1%200h2m1%200h1m-28%201h1m5%200h1m1%200h4m2%200h2m4%200h1m3%200h1m2%200h2m-29%201h1m1%200h3m1%200h1m1%200h1m6%200h4m1%200h9m-29%201h1m1%200h3m1%200h1m1%200h4m8%200h1m2%200h1m1%200h1m1%200h2m-29%201h1m1%200h3m1%200h1m1%200h3m4%200h1m2%200h2m1%200h1m2%200h1m2%200h1m-28%201h1m5%200h1m2%200h1m2%200h2m2%200h1m3%200h1m2%200h3m1%200h1m-28%201h7m1%200h2m1%200h2m2%200h1m1%200h1m1%200h1m3%200h2%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A', note: '' },
+    xrp: { label: 'XRP',            addr: 'raGwWMSBXhFhgK8vQ1cMzYvZufNdjJ6TmU', qr: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22198%22%20height%3D%22198%22%20class%3D%22segno%22%3E%3Cg%20transform%3D%22scale%286%29%22%3E%3Cpath%20fill%3D%22%23fff%22%20d%3D%22M0%200h33v33h-33z%22%2F%3E%3Cpath%20class%3D%22qrline%22%20stroke%3D%22%230a0e0d%22%20d%3D%22M2%202.5h7m1%200h1m4%200h3m1%200h1m4%200h7m-29%201h1m5%200h1m2%200h1m1%200h2m2%200h1m1%200h2m1%200h1m1%200h1m5%200h1m-29%201h1m1%200h3m1%200h1m1%200h2m3%200h1m3%200h4m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m8%200h1m2%200h3m1%200h1m1%200h3m1%200h1m-29%201h1m1%200h3m1%200h1m4%200h2m2%200h2m2%200h1m2%200h1m1%200h3m1%200h1m-29%201h1m5%200h1m1%200h1m3%200h3m2%200h1m4%200h1m5%200h1m-29%201h7m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h7m-19%201h2m1%200h1m5%200h1m-20%201h1m1%200h1m3%200h2m1%200h3m1%200h1m1%200h2m6%200h1m2%200h1m1%200h1m-29%201h1m3%200h2m1%200h2m2%200h2m5%200h3m1%200h2m1%200h1m1%200h2m-28%201h2m3%200h1m1%200h2m3%200h3m1%200h1m1%200h1m2%200h3m3%200h1m-29%201h1m1%200h3m2%200h1m2%200h1m1%200h1m1%200h1m1%200h1m1%200h1m1%200h3m1%200h2m1%200h2m-29%201h9m2%200h5m4%200h1m1%200h2m2%200h1m1%200h1m-29%201h1m2%200h3m1%200h8m1%200h1m3%200h1m2%200h1m1%200h1m-26%201h1m5%200h1m2%200h4m2%200h1m3%200h1m1%200h1m1%200h1m4%200h1m-29%201h4m1%200h1m3%200h2m1%200h2m2%200h1m2%200h1m1%200h3m1%200h1m1%200h1m-24%201h1m1%200h2m1%200h2m2%200h1m2%200h2m1%200h10m-28%201h1m3%200h1m9%200h3m1%200h5m1%200h2m1%200h1m-29%201h2m1%200h1m2%200h2m3%200h6m2%200h1m1%200h1m1%200h2m1%200h1m1%200h1m-26%201h1m4%200h1m1%200h1m3%200h1m1%200h1m7%200h2m2%200h1m-29%201h3m1%200h4m1%200h1m1%200h1m1%200h3m3%200h6m1%200h3m-21%201h1m2%200h4m1%200h1m2%200h2m3%200h1m2%200h2m-29%201h7m1%200h2m5%200h3m2%200h1m1%200h1m1%200h1m3%200h1m-29%201h1m5%200h1m3%200h1m2%200h1m1%200h2m3%200h1m3%200h2m2%200h1m-29%201h1m1%200h3m1%200h1m3%200h4m1%200h1m3%200h10m-29%201h1m1%200h3m1%200h1m5%200h2m1%200h1m1%200h1m1%200h1m1%200h1m2%200h1m3%200h1m-29%201h1m1%200h3m1%200h1m1%200h2m1%200h1m2%200h3m1%200h3m3%200h2m1%200h2m-29%201h1m5%200h1m3%200h1m1%200h4m3%200h1m1%200h1m3%200h1m-26%201h7m1%200h2m1%200h4m1%200h2m2%200h2m1%200h1m2%200h1m1%200h1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E%0A', note: 'No destination tag needed.' }
+  };
+  var overlay, qrImg, addrEl, noteEl, copyBtn, closes = 0, pendingUrl = null, isOpen = false, current = 'btc';
+
+  function build(){
+    overlay = document.createElement('div');
+    overlay.className = 'ptd-overlay';
+    overlay.hidden = true;
+    overlay.innerHTML =
+      '<div class="ptd-card" role="dialog" aria-modal="true" aria-label="Support Blacklight">' +
+        '<button class="ptd-close" type="button" aria-label="Close">&times;</button>' +
+        '<div class="ptd-kicker">FREE &amp; OPEN SOURCE</div>' +
+        '<h3 class="ptd-title">Support Blacklight</h3>' +
+        '<div class="ptd-by">by PeachTree Apps</div>' +
+        '<p class="ptd-copy">Blacklight is free and open source &mdash; 100% local, no accounts, nothing phones home. If it showed you something worth knowing, a small crypto donation helps keep it free and maintained.</p>' +
+        '<div class="ptd-tabs" role="tablist">' +
+          '<button class="ptd-tab is-active" type="button" data-coin="btc">Bitcoin</button>' +
+          '<button class="ptd-tab" type="button" data-coin="eth">Ethereum</button>' +
+          '<button class="ptd-tab" type="button" data-coin="xrp">XRP</button>' +
+        '</div>' +
+        '<div class="ptd-qrbox"><img class="ptd-qr" alt="Cryptocurrency donation QR code"></div>' +
+        '<div class="ptd-addr"></div>' +
+        '<div class="ptd-note"></div>' +
+        '<button class="ptd-copy-btn" type="button">Copy address</button>' +
+        '<button class="ptd-continue" type="button">Continue to download &darr;</button>' +
+        '<p class="ptd-fine">Donating is completely optional &mdash; your download starts either way. Thank you for using Blacklight.</p>' +
+      '</div>';
+    document.body.appendChild(overlay);
+    qrImg = overlay.querySelector('.ptd-qr');
+    addrEl = overlay.querySelector('.ptd-addr');
+    noteEl = overlay.querySelector('.ptd-note');
+    copyBtn = overlay.querySelector('.ptd-copy-btn');
+    overlay.querySelector('.ptd-close').addEventListener('click', dismiss);
+    overlay.querySelector('.ptd-continue').addEventListener('click', proceed);
+    overlay.addEventListener('click', function(e){ if (e.target === overlay) dismiss(); });
+    var tabs = overlay.querySelectorAll('.ptd-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      tabs[i].addEventListener('click', function(){ selectCoin(this.getAttribute('data-coin')); });
+    }
+    copyBtn.addEventListener('click', copyAddress);
+    document.addEventListener('keydown', function(e){
+      if (isOpen && (e.key === 'Escape' || e.key === 'Esc')) dismiss();
+    });
+    selectCoin('btc');
+  }
+
+  function selectCoin(coin){
+    current = coin;
+    var c = COINS[coin];
+    qrImg.src = c.qr;
+    qrImg.alt = c.label + ' donation QR code';
+    addrEl.textContent = c.addr;
+    noteEl.textContent = c.note;
+    copyBtn.textContent = 'Copy address';
+    var tabs = overlay.querySelectorAll('.ptd-tab');
+    for (var i = 0; i < tabs.length; i++) {
+      if (tabs[i].getAttribute('data-coin') === coin) tabs[i].classList.add('is-active');
+      else tabs[i].classList.remove('is-active');
+    }
+  }
+
+  function copyAddress(){
+    var addr = COINS[current].addr;
+    function done(){ copyBtn.textContent = 'Copied \u2713'; setTimeout(function(){ copyBtn.textContent = 'Copy address'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(addr).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = addr; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta); done();
+    }
+  }
+
+  function show(){
+    isOpen = true;
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function hide(){
+    isOpen = false;
+    overlay.hidden = true;
+    document.body.style.overflow = '';
+  }
+  function dismiss(){
+    if (!isOpen) return;
+    closes++;
+    if (closes >= 2) { hide(); startDownload(); }
+    else { hide(); setTimeout(show, 300); }
+  }
+  function proceed(){
+    hide();
+    startDownload();
+  }
+  function startDownload(){
+    var url = pendingUrl;
+    pendingUrl = null; closes = 0;
+    if (url) window.location.href = url;
+  }
+
+  document.addEventListener('click', function(e){
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (/releases\/download\//i.test(href) || /\.exe(\?|#|$)/i.test(href)) {
+      e.preventDefault();
+      pendingUrl = a.href;
+      closes = 0;
+      show();
+    }
+  }, true);
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
+  else build();
+})();
+</script>
+
+
 </body>
 </html>
