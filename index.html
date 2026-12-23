@@ -51,7 +51,7 @@
       font-size: 15px;
       line-height: 1.7;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
       position: relative;
     }
 
@@ -385,7 +385,7 @@
       margin-bottom: 20px;
       line-height: 1.8;
     }
-    .two-col strong { color: var(--green); font-weight: 600; }
+    .two-col strong { color: var(--green); font-weight: 600; overflow-wrap: anywhere; }
 
     /* Terminal block */
     .terminal {
